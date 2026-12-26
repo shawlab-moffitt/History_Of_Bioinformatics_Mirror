@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Alyssa Obermayer, Timothy Shaw">
+<title>A history of bioinformatics, step by step</title>
+<meta name="description" content="An interactive history of bioinformatics in five tracks: algorithms, single-cell and spatial transcriptomics, genomic sequencing, protein sequence and structure, and alternative splicing and isoforms. Each landmark has a figure, pseudocode and a step-through bench, plus stories and games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Mono:wght@400;600&family=Red+Hat+Text:wght@400;500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient lab instructor; precise, unhurried, every number shown.
+   IDEA: a bench of instruments, one per algorithm, with the protocol (pseudocode) pinned beside it.
+   PICTURE: each live bench: the matrix, graph or index filling one step at a time, current line lit.
+   COLOUR and TYPE: oxford blue bands, white panels, magenta for the current step; Red Hat Display, Text and Mono; bases keep fixed colours.
+   LAYOUT: band header with a year rail; per algorithm a heading, a two-column bench (protocol | instrument), then what was new and the paper. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f5,#070f26);--pan:light-dark(#fff,#0e1a3a);--ink:light-dark(#0b1f4b,#e6ebf7);--mut:light-dark(#566189,#9ba7c8);--line:light-dark(#d5dbe8,#24325c);--band:#0b1f4b;--acc:light-dark(#d10f57,#ff5c97);--accb:light-dark(#fde3ee,#4a1430);--hl:light-dark(#fff3c4,#3d3510);--bA:light-dark(#178a47,#4fd18a);--bC:light-dark(#1f5fa8,#6fa8ff);--bG:light-dark(#b37400,#f2b84b);--bT:light-dark(#c0392b,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+code,pre,.mono{font-family:"Red Hat Mono",ui-monospace,monospace}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:16px}
+i.bA{color:var(--bA)}i.bC{color:var(--bC)}i.bG{color:var(--bG)}i.bT,i.bU{color:var(--bT)}i.gp{color:var(--mut)}i[class^=b],i.gp{font-style:normal;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header.band{background:var(--band);color:#fff}
+header h1{font-size:clamp(32px,5vw,50px);max-width:20ch}
+header p{max-width:66ch;color:#c9d3ee;margin:14px 0 0}
+.rail{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.rail a{flex:none;text-decoration:none;border:1px solid #33497e;border-radius:10px;padding:8px 12px;color:#fff;background:#11295e;min-height:44px}
+.rail a b{display:block;font:600 13px "Red Hat Mono",monospace;color:#ff8db5}
+.rail a span{font-size:14px}
+.rail a:focus-visible{outline:3px solid #ff8db5}
+.how{font-size:14px;color:#9fb0dc}
+header p.by{font:500 17px "Red Hat Display",sans-serif;color:#fff;margin-top:12px}
+
+  .more{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:22px;max-width:1240px}
+  .more-h{margin:22px 0 0;font-family:"Red Hat Display",sans-serif;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#c9d3ee}
+  .more a{display:flex;gap:14px;align-items:center;text-decoration:none;color:#fff;background:#11295e;border:1px solid #33497e;border-radius:12px;padding:12px 16px;min-height:44px}
+  .more a:hover{border-color:#ff8db5}.more a:focus-visible{outline:3px solid #ff8db5}
+  .more .ic{flex:none;width:48px;height:48px;border-radius:10px;display:grid;place-items:center;background:#ff8db5;color:#0b1f4b}
+  .more b{display:block;font-family:"Red Hat Display",sans-serif;font-size:17px}.more span span{font-size:14px;color:#c9d3ee}
+  
+main{max-width:1240px;margin:0 auto;padding:0 max(3vw,12px) 40px}
+.algo{background:var(--pan);border:1px solid var(--line);border-radius:14px;margin:28px 0;padding:clamp(18px,3vw,32px)}
+.era{font:600 13px "Red Hat Mono",monospace;color:var(--acc)}
+.algo h2{font-size:clamp(24px,3vw,34px);margin:6px 0 10px}
+.txt{max-width:75ch}.txt p{margin:0 0 10px}
+.sub{font-size:20px;margin:22px 0 0}
+.dlfig svg text{font-family:Inter,Arial,sans-serif}
+.dlfig svg text.mono{font-family:"Red Hat Mono",monospace}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px;align-items:start}
+@media(max-width:900px){.lead{grid-template-columns:minmax(0,1fr)}.figs{max-width:520px}}
+.figs{display:grid;gap:12px}
+.sfig{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:14px;line-height:1.45;color:#3a4257;margin-top:4px}
+.sfig figcaption b{color:#b4531a}
+
+.bench{border:1px solid var(--line);border-radius:12px;margin:16px 0;background:light-dark(#f8f9fc,#0a1531)}
+.bench:focus-within{border-color:var(--acc)}
+.inputs{display:flex;flex-wrap:wrap;gap:10px 18px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:end}
+.inputs label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.inputs input,.inputs textarea,.inputs select{font:16px "Red Hat Mono",monospace;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+.inputs input[type=number]{width:80px}.inputs input.w{width:min(260px,80vw)}
+.inputs input[type=checkbox]{min-height:auto;width:20px;height:20px}
+.inputs .ck{flex-direction:row;align-items:center;gap:8px;min-height:44px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ctl button,.ctl select{font:500 15px "Red Hat Text",sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.ctl button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.ctl button:focus-visible,.ctl select:focus-visible,.inputs :focus-visible,.rng:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.rng{flex:1 1 160px;accent-color:var(--acc);min-height:44px}
+.cnt{font:13px "Red Hat Mono",monospace;color:var(--mut);white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.code{margin:0;padding:12px 0;font-size:13.5px;line-height:1.5;border-right:1px solid var(--line);background:var(--pan);border-bottom-left-radius:12px}
+@media(max-width:900px){.code{border-right:0;border-bottom:1px solid var(--line);border-radius:0}}
+.ln{display:block;padding:0 12px 0 2.6em;text-indent:-2.6em;white-space:pre-wrap;border-left:4px solid transparent}
+.ln b{display:inline-block;width:2.6em;text-align:right;padding-right:10px;color:var(--mut);font-weight:400}
+.ln.on{background:var(--accb);border-left-color:var(--acc)}.ln.on b{color:var(--acc);font-weight:600}
+.right{padding:14px}
+.say{margin:0 0 12px;min-height:3.2em;font-size:15px;background:var(--hl);border-radius:8px;padding:8px 12px}
+.say b{color:var(--acc)}
+.view{font-size:14px}
+.new{margin:8px 0 6px;max-width:80ch}
+.cite{font-size:14px;color:var(--mut);margin:6px 0 0;max-width:90ch}
+/* shared state views */
+table.mx{border-collapse:collapse;font:13px "Red Hat Mono",monospace;margin:4px 0}
+.mx th,.mx td{border:1px solid var(--line);min-width:34px;height:30px;text-align:center;padding:0 3px}
+.mx th{background:light-dark(#eef1f8,#13214a);font-weight:600}
+.mx td.cur{background:var(--acc);color:#fff;font-weight:700}
+.mx td.nb{outline:2px solid var(--acc);outline-offset:-2px}
+.mx td.pth{background:var(--accb);font-weight:700}
+.mx td.bst{box-shadow:inset 0 0 0 3px var(--bG)}
+.mx td.dim{color:var(--mut);background:light-dark(#f2f3f7,#0c1736)}
+.mx td.in{background:var(--accb)}
+pre.aln{margin:10px 0 0;font-size:15px;line-height:1.5;background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.lab{font:600 12px "Red Hat Text",sans-serif;color:var(--mut);margin:10px 0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:13px "Red Hat Mono",monospace;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--pan)}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+svg text{font-family:"Red Hat Mono",monospace}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+.bar{height:16px;background:var(--acc);border-radius:3px}
+.brow{display:grid;grid-template-columns:3.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font:13px "Red Hat Mono",monospace;margin:4px 0}
+.brow span:last-child{text-align:right}
+
+.static{margin:0;padding:12px 0;font-size:13.5px;line-height:1.5;background:var(--pan);border:1px solid var(--line);border-radius:12px}
+.reuse{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}
+.reuse div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.reuse b{display:block;font-family:"Red Hat Display",sans-serif}
+footer.band{background:var(--band);color:#c9d3ee;font-size:14px}footer p{max-width:90ch;margin:0 0 8px}
+.site{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
+.site a{font:500 14px "Red Hat Text",sans-serif;text-decoration:none;color:#c9d3ee;border:1px solid #33497e;border-radius:999px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center}
+.site a:hover{border-color:#ff8db5;color:#fff}
+.site a[aria-current=page]{background:#ff8db5;border-color:#ff8db5;color:#0b1f4b;font-weight:700}
+.site a:focus-visible{outline:3px solid #ff8db5;outline-offset:2px}
+.view{overflow-x:auto}
+.sfig svg text{font-family:Inter,Arial,sans-serif}
+.sfig svg text[font-family*="Mono"]{font-family:"Red Hat Mono",monospace}
+.view svg{max-width:100%;height:auto}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px;font:13px "Red Hat Mono",monospace;margin:6px 0}
+.kv b{color:var(--acc)}
+.pill{display:inline-block;font:12px "Red Hat Mono",monospace;border-radius:6px;padding:1px 6px;margin:1px;background:var(--pan);border:1px solid var(--line)}
+.pill.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.pill.ok{background:var(--accb)}
+
+.hero{max-width:1240px}
+.hero h1{font-size:clamp(36px,5.5vw,60px);max-width:18ch}
+.tracks{max-width:1240px;margin:-30px auto 0;padding:0 max(3vw,12px);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;position:relative}
+.track{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 6px 24px rgba(11,31,75,.12);min-height:100%}
+.track:hover{border-color:var(--acc)}.track:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.track .ic{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:var(--band);color:#ff8db5}
+.track h2{font-size:24px}
+.track .yrs{font:600 13px "Red Hat Mono",monospace;color:var(--acc)}
+.track p{margin:0;color:var(--mut);font-size:15px}
+.track ul{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.track li{font:12.5px "Red Hat Mono",monospace;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.track .go{margin-top:auto;font-weight:700;color:var(--acc)}
+.sect{max-width:1240px;margin:40px auto 0;padding:0 max(3vw,12px)}
+.sect h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}
+.sect>p{color:var(--mut);max-width:75ch;margin:0 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cards a{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:44px}
+.cards a:hover{border-color:var(--acc)}.cards a:focus-visible{outline:3px solid var(--acc)}
+.cards .ic{flex:none;width:48px;height:48px;border-radius:10px;display:grid;place-items:center;background:#ff8db5;color:#0b1f4b}
+.cards b{display:block;font-family:"Red Hat Display",sans-serif;font-size:17px}.cards span span{font-size:14px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{display:block;text-decoration:none;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat:hover{border-color:var(--acc)}.stat:focus-visible{outline:3px solid var(--acc)}.stat b{display:block;font:700 34px "Red Hat Display",sans-serif;color:var(--acc)}.stat span{font-size:14px;color:var(--mut)}
+.home-foot{margin-top:48px}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:70px">
+  <nav class="site" aria-label="Site sections"><a href="index.html" aria-current=page>Home</a><a href="algorithms.html">Algorithms</a><a href="single_cell_spatial.html">Single-cell and spatial</a><a href="genomic_sequencing.html">Genomic sequencing</a><a href="protein_structure.html">Protein sequence and structure</a><a href="alternative_splicing.html">Splicing and isoforms</a><a href="papers.html">All papers</a></nav>
+  <div class="hero">
+    <h1>A history of bioinformatics, one step at a time</h1>
+    <p class="by">By Alyssa Obermayer and Timothy Shaw</p>
+    <p>Five tracks follow the ideas that let biologists read, compare and model molecules: the algorithms, the single-cell and spatial methods, the sequencing technologies, the protein structure methods, and alternative splicing and isoforms. Each landmark comes with the paper behind it, a figure, pseudocode, and a bench that runs a small working version of the method in your browser.</p>
+  </div>
+</header>
+<div class="tracks"><a class="track" href="algorithms.html"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M16 15l3 3-3 3"/></svg></span><span class="yrs">1970–2024</span><h2>Bioinformatics algorithms</h2><p>Twelve algorithms that built the field, plus a deep-learning primer.</p><ul><li>Needleman–Wunsch</li><li>BLAST</li><li>HMMs</li><li>BWT</li><li>de Bruijn</li><li>EM</li></ul><span class="go">Open the tutorial →</span></a><a class="track" href="single_cell_spatial.html"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="7" r="2.5"/><circle cx="12" cy="16" r="3.5"/><path d="M12 14.5v3M10.5 16h3"/></svg></span><span class="yrs">2009–2024</span><h2>Single-cell and spatial transcriptomics</h2><p>From one sequenced cell to sub-cellular maps of whole tissues.</p><ul><li>Drop-seq</li><li>10x</li><li>Monocle</li><li>MERFISH</li><li>Visium</li><li>scGPT</li></ul><span class="go">Open the track →</span></a><a class="track" href="genomic_sequencing.html"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6"/><path d="M17 3c0 6-10 6-10 12s10 6 10 6"/><path d="M8 7h8M8 17h8M9.5 12h5"/></svg></span><span class="yrs">1977–2022</span><h2>Genomic sequencing</h2><p>From reading gels by eye to a gapless human genome.</p><ul><li>Sanger</li><li>PCR</li><li>Phred</li><li>Illumina</li><li>PacBio</li><li>Hi-C</li></ul><span class="go">Open the track →</span></a><a class="track" href="protein_structure.html"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c3-8 5 4 8-4s5 4 8-4"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="10" r="1.5"/></svg></span><span class="yrs">1951–2024</span><h2>Protein sequence and structure</h2><p>From insulin&#x27;s sequence to AlphaFold.</p><ul><li>Insulin</li><li>α-helix</li><li>PDB</li><li>BLOSUM</li><li>Cryo-EM</li><li>AlphaFold</li></ul><span class="go">Open the track →</span></a><a class="track" href="alternative_splicing.html"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4M17 12h4"/><rect x="7" y="9" width="3" height="6" rx="1"/><rect x="14" y="9" width="3" height="6" rx="1"/><path d="M10 10c1.3-3 2.7-3 4 0"/><path d="M10 14c1.3 3 2.7 3 4 0" stroke-dasharray="1.5 1.5"/></svg></span><span class="yrs">1977–2024</span><h2>Alternative splicing, isoforms and long reads</h2><p>From split genes to full-length isoforms read end to end.</p><ul><li>TopHat</li><li>MISO</li><li>Cufflinks</li><li>SpliceAI</li><li>LeafCutter</li><li>SQANTI</li></ul><span class="go">Open the track →</span></a></div>
+
+<section class="sect" aria-labelledby="h-play">
+  <h2 id="h-play">Stories and games</h2>
+  <p>The people behind the methods, and two ways to review them.</p>
+  <div class="cards">
+    <a href="behind_the_algorithms.html"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7h8M8 11h6"/></svg></span><span><b>Behind the algorithms</b><span>True stories, comics and puns from the people who built these methods</span></span></a>
+    <a href="bug_hunt_game.html"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L15 15H9l-1.6 1.8A3 3 0 0 1 2 15v-3a4 4 0 0 1 4-4z"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".9" fill="currentColor"/><circle cx="18" cy="13.5" r=".9" fill="currentColor"/></svg></span><span><b>Bug Hunt in the Genome Archive</b><span>A first-person game: zap software bugs, unlock the stories</span></span></a>
+    <a href="algorithm_match.html"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="10" height="14" rx="2" transform="rotate(-8 8 12)"/><rect x="11" y="5" width="10" height="14" rx="2" transform="rotate(8 16 12)"/><path d="M14.5 12.5l1.3 1.3 2.4-2.6"/></svg></span><span><b>Algorithm Match</b><span>A memory game: pair each algorithm with its paper or its purpose</span></span></a>
+  </div>
+</section>
+
+<section class="sect" aria-labelledby="h-data">
+  <h2 id="h-data">Built from the literature</h2>
+  <p>The landmarks were chosen from curated lists of highly cited papers. Citation counts come from Crossref, and every DOI cited on the site was checked against Crossref. <a href="papers.html" style="color:var(--acc);font-weight:700">Browse and search every paper →</a></p>
+  <p style="color:var(--mut);margin:-6px 0 14px">Literature searched 7–25 December 2026 · site last updated 25 December 2026 · <a href="papers.html#method" style="color:var(--acc)">How the lists were made</a></p>
+  <div class="stats">
+    <a class="stat" href="papers.html#track=alg"><b>2,715</b><span>bioinformatics papers with more than 300 citations</span></a>
+    <a class="stat" href="papers.html#track=sc"><b>995</b><span>single-cell and spatial papers</span></a>
+    <a class="stat" href="papers.html#track=seq"><b>1,038</b><span>genomic sequencing papers</span></a>
+    <a class="stat" href="papers.html#track=prot"><b>746</b><span>protein sequence and structure papers</span></a>
+    <a class="stat" href="papers.html#track=sp"><b>829</b><span>splicing, isoform and long-read papers</span></a>
+  </div>
+</section>
+
+<section class="sect" aria-labelledby="h-rel">
+  <h2 id="h-rel">Related from the Shaw lab</h2>
+  <div class="cards">
+    <a href="https://shawlab-moffitt.shinyapps.io/Bioinformatics_History_Timeline/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 10V6M12 14v4M18 10V6"/></svg></span><span><b>Bioinformatics History Timeline</b><span>Alyssa Obermayer&#x27;s interactive Shiny app for exploring the papers over time</span></span></a>
+    <a href="https://shawlab-moffitt.github.io/LabWebsite/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span><span><b>Shaw Lab at Moffitt</b><span>Timothy Shaw&#x27;s lab website: research, people and publications</span></span></a>
+    <a href="https://github.com/shawlab-moffitt/History_of_Bioinformatics" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1.5-4-2-6-2.5M15 22v-3.5a3 3 0 0 0-.9-2.4c3-.3 6-1.5 6-6.6a5.2 5.2 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a12.7 12.7 0 0 0-6.6 0C5.7 1.9 4.6 2.2 4.6 2.2a4.8 4.8 0 0 0-.1 3.6A5.2 5.2 0 0 0 3 9.4c0 5.1 3 6.3 6 6.6a3 3 0 0 0-.9 2.4V22"/></svg></span><span><b>Source on GitHub</b><span>Pages, data and the prompts used to build this site</span></span></a>
+  </div>
+</section>
+<div class="home-foot"><footer class="band">
+  <p>Authors: Alyssa Obermayer and Timothy Shaw · <a href="https://shawlab-moffitt.github.io/LabWebsite/">Shaw Lab at Moffitt</a> · <a href="https://shawlab-moffitt.shinyapps.io/Bioinformatics_History_Timeline/">Bioinformatics History Timeline</a></p>
+  <p>Every bench runs a small teaching model in your browser; the pages explain where it simplifies the real method.</p>
+  <p>Literature searched 7–25 December 2026 · last updated 25 December 2026 · <a href="papers.html#method">How the paper lists were made</a></p>
+  <p>All inputs and parameters are small teaching examples. Every number on the benches is computed live in your browser by the code that runs the steps.</p>
+</footer></div>
+</body>
+</html>
